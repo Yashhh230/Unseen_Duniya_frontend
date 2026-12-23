@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError, waitJob } from '../api'
+import { label } from '../labels'
 import type { Claim, Dossier, SceneT, ScriptDoc, Storyboard, Topic } from '../types'
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -50,7 +51,7 @@ function SceneCard({ sc, claims, editor, first, last, onSave, onMove, onAdd, onD
           <label key={c.id} className="small check">
             <input type="checkbox" disabled={!editor} checked={d.claim_ids.includes(c.id)}
               onChange={(e) => set({ claim_ids: e.target.checked ? [...d.claim_ids, c.id] : d.claim_ids.filter((x) => x !== c.id) })} />
-            <span className={`badge ${c.status}`}>{c.status}</span> #{c.id} {c.text}
+            <span className={`badge ${c.status}`}>{label(c.status)}</span> #{c.id} {c.text}
           </label>
         ))}
       </details>
@@ -129,7 +130,7 @@ export default function StoryboardPanel({ topic, editor, onTopicChange }: { topi
     <div>
       <div className="head">
         <h2>Storyboard</h2>
-        <span className={`badge ${sb.status}`}>{sb.status}</span>
+        <span className={`badge ${sb.status}`}>{label(sb.status)}</span>
       </div>
       <div className="row muted small">
         <span>{sb.scenes.length} scenes</span>

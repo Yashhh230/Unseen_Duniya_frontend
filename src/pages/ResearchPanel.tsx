@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { api, waitJob } from '../api'
+import { label, topicLink } from '../labels'
+import ResearchProgress from '../ResearchProgress'
 import type { ClaimLink, Dossier, Topic } from '../types'
 
 const STANCES = ['none', 'supports', 'contradicts'] as const
@@ -32,6 +35,11 @@ export default function ResearchPanel({ topic, editor, onTopicChange }: { topic:
     } finally { setBusy(false) }
   })
 
+  const select = () => guard(async () => {
+    await api(`/topics/${topic.id}/status`, { method: 'PATCH', body: { status: 'Selected' } })
+    onTopicChange()
+  })
+
   const addSource = (e: FormEvent) => {
     e.preventDefault()
     guard(async () => {
@@ -53,16 +61,34 @@ export default function ResearchPanel({ topic, editor, onTopicChange }: { topic:
         {msg && <div className="error">{msg}</div>}
         {topic.status === 'Selected' || topic.status === 'Researching'
           ? editor && <button className="btn primary" onClick={start} disabled={busy}>{busy ? 'Proposing claims…' : 'Start research'}</button>
-          : <p className="muted">Select this topic first (Discover Stories → Select).</p>}
+          : ['Discovered', 'Shortlisted'].includes(topic.status)
+            ? editor && <button className="btn primary" onClick={select}>Select topic</button>
+            : <p className="muted">This topic is {label(topic.status).toLowerCase()}.</p>}
       </div>
     )
   }
 
+  const supported = d.claims.filter((c) => c.status === 'Supported' || c.status === 'Verified').length
+  const verified = d.claims.filter((c) => c.status === 'Verified').length
+  const aiUnchecked = d.claims.filter((c) => c.origin === 'ai' && c.status !== 'Verified').length
+
   return (
     <div>
       {msg && <div className="error">{msg}</div>}
+      <div className="card next">
+        <div>
+          <ResearchProgress r={{ sources: d.sources.length, claims: d.claims.length, supported, verified }} />
+          <div className="small">
+            {d.sources.length === 0 ? 'Next: add a source.'
+              : supported === 0 ? 'Next: link a source to a claim as “supports”.'
+              : 'You can write the script now. It uses only supported claims.'}
+            {aiUnchecked > 0 && <span className="muted"> {aiUnchecked} AI-proposed {aiUnchecked === 1 ? 'claim is' : 'claims are'} not verified yet.</span>}
+          </div>
+        </div>
+        {supported > 0 && <Link className="btn primary" to={topicLink(topic.id, 'script')}>Go to script</Link>}
+      </div>
       <div className="stats small-stats">
-        {Object.entries(d.counts).map(([k, v]) => <div key={k} className="stat card"><div className="stat-n">{v}</div><div className="muted">{k}</div></div>)}
+        {Object.entries(d.counts).map(([k, v]) => <div key={k} className="stat card"><div className="stat-n">{v}</div><div className="muted">{label(k)}</div></div>)}
       </div>
       <p className="muted small">
         Claims are only usable in a script once at least one source supports them and none contradict. AI-proposed claims
@@ -100,7 +126,7 @@ export default function ResearchPanel({ topic, editor, onTopicChange }: { topic:
           {d.claims.map((c) => (
             <div className={`card claim ${c.status}`} key={c.id}>
               <div className="row">
-                <span className={`badge ${c.status}`}>{c.status}</span>
+                <span className={`badge ${c.status}`}>{label(c.status)}</span>
                 <span className="badge muted-badge">{c.claim_type}</span>
                 <span className="muted small">#{c.id} · {c.origin === 'ai' ? 'AI-proposed' : 'human'} · conf {c.confidence.toFixed(2)}</span>
               </div>

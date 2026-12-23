@@ -13,6 +13,8 @@ export interface Topic {
   id: number; title: string; pillar: string; summary: string; rationale: string
   scores: Record<string, number>; total_score: number; status: string
   discovery_meta: Record<string, unknown>; dossier_id: number | null; script_id: number | null; storyboard_id: number | null
+  script_status?: string | null
+  research?: { sources: number; claims: number; supported: number; verified: number } | null
 }
 
 export interface Source {

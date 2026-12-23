@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError, waitJob } from '../api'
+import { label } from '../labels'
 import type { Dossier, ScriptContent, ScriptDoc, Section, Topic } from '../types'
 
 const est = (t: string) => Math.max(1, Math.round(t.trim().split(/\s+/).filter(Boolean).length / 2.2))
@@ -89,7 +90,7 @@ export default function ScriptPanel({ topic, editor, onTopicChange }: { topic: T
     <div>
       <div className="head">
         <h2>{doc.title}</h2>
-        <span className={`badge ${doc.status}`}>{doc.status}</span>
+        <span className={`badge ${doc.status}`}>{label(doc.status)}</span>
       </div>
       <div className="row">
         <label className="small">Version
@@ -136,7 +137,7 @@ export default function ScriptPanel({ topic, editor, onTopicChange }: { topic: T
               <label key={c.id} className="small check">
                 <input type="checkbox" disabled={!editor} checked={s.claim_ids.includes(c.id)}
                   onChange={(e) => setSec(i, { claim_ids: e.target.checked ? [...s.claim_ids, c.id] : s.claim_ids.filter((x) => x !== c.id) })} />
-                <span className={`badge ${c.status}`}>{c.status}</span> #{c.id} {c.text}
+                <span className={`badge ${c.status}`}>{label(c.status)}</span> #{c.id} {c.text}
               </label>
             ))}
           </details>

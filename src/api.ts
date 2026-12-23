@@ -60,6 +60,7 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
 export interface Job {
   id: number; kind: string; status: 'Queued' | 'Running' | 'Completed' | 'Failed'
   progress: number; attempts: number; result: Record<string, unknown>; error: string
+  created_at: string; topic_id?: number | null; topic_title?: string | null
 }
 
 /** Poll a background job until it finishes. Throws if it fails. */

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api, canEdit } from '../api'
 import { useAuth } from '../auth'
+import { label } from '../labels'
 import { CRITERIA, type Topic } from '../types'
 import ResearchPanel from './ResearchPanel'
 import ScriptPanel from './ScriptPanel'
@@ -38,7 +39,7 @@ export default function TopicPage() {
       <Link to="/topics" className="muted">← Topics</Link>
       <div className="head">
         <h1>{t.title}</h1>
-        <span className={`badge ${t.status}`}>{t.status}</span>
+        <span className={`badge ${t.status}`}>{label(t.status)}</span>
       </div>
       <p className="muted">{t.pillar} · {t.summary}</p>
       {t.rationale && <p className="muted small">Why: {t.rationale}</p>}
